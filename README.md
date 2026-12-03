@@ -32,7 +32,7 @@ There are 8 cutscenes, all skippable and replayable from **Chapters**: The Invit
 
 ## What's new
 - **NPCs who walk around and talk.** Tap anyone with a 💬. Every world has 3 to 5 of them, and ❗ means they have a side quest.
-- **18 side quests**, such as Bilbo's cakes, Neville's toad, Jayfeather's herbs and Mrs. Johnson's lanterns. Each rewards a quest hat or a 5-word "favor" spelling round. Open the log with the **!** button.
+- **18 side quests**, such as Bilbo's cakes, Neville's toad, Jayfeather's herbs and Mrs. Johnson's lanterns. Every lost item asks for one spelled word before Isla can pick it up (71 words in all), and each quest ends with a quest hat or a 5-word "favor" spelling round. Mom introduces quests after the Mixed-Up Breakfast in Chapter 1. Open the log with the **!** button.
 - **Challenge variety:** spelling puzzles, whack-the-glowing-Jumbly battles, clue hunts (portraits and Pokémon give hints), and last-in-first-out knots.
 - The team grows chapter by chapter, and only current team members cheer.
 - Brighter, more detailed worlds: flowers, butterflies, birds, clouds, and bloom lighting.

@@ -55,6 +55,8 @@ window.STORY = (function () {
     "cuddle": "A warm, snuggly hug.", "clever": "Quick at thinking.", "tiptoed": "Walked very quietly on your toes.", "wetlands": "Land that's soggy, like a marsh.",
     "fierce": "Wild and strong.", "laughter": "The sound of laughing.", "jubilant": "Bursting with happiness.",
   };
+  // Chapter 1: Mom points out the first side quest (shown once, after Mixed-Up Breakfast)
+  var QUEST_INTRO = [["mom", "Isla, sweetheart, look out the window. Mrs. Ortega is wandering up and down the street calling for tennis balls."], ["mom", "She looks like she could use a hand. See the gold mark over her head? That means somebody needs help."], ["isla", "I'll go see her! Helping is the best part of any adventure."]];
   // themed words: about half of each challenge's ten come from here (when they fit the word mix)
   var POOLS = {
     home: ["credenza", "settee", "juniper", "forsythia", "chickadee", "doberman", "shar-pei", "burnished", "crocheted", "subscription", "generator", "kerosene", "granola", "tissues", "buttons", "cuddle"],
@@ -73,9 +75,9 @@ window.STORY = (function () {
   var NPCS = {
     home: [
       { id: "mom", name: "Mom", model: { hair: "wavy", hairColor: "#5a3a22", top: "#c84a6a", eyes: "#4a6a3a", scale: 1.2 }, at: [9, -3], wander: 2,
-        lines: [["mom", "Isla, honey, my grocery list says 'KLIM, GESG, DABER.' I think the ghost is back."], ["mom", "Whatever happens at the Festival, we're already proud of you. You know that, right?"], ["mom", "Your friend with the skull hood ate all the waffles again. I made more. I always make more now."]] },
+        lines: [["mom", "Isla, honey, I found my grocery list in the freezer. Next to the car keys. I think the ghost is back."], ["mom", "Whatever happens at the Festival, we're already proud of you. You know that, right?"], ["mom", "Your friend with the skull hood ate all the waffles again. I made more. I always make more now."]] },
       { id: "dad", name: "Dad", model: { hair: "messy", hairColor: "#4a3020", top: "#3a6a9a", glasses: "#2a2a2a", eyes: "#4a3a2a", scale: 1.25 }, at: [-1, 3], wander: 2,
-        lines: [["dad", "The newspaper headline says 'LOCAL GIRL IS AWOSEME.' Well, I agree with the newspaper."], ["dad", "I tried to make toast and the toaster said 'TOSAT.' It still made toast. Just... crunchier."], ["dad", "Go get 'em, champ. You're the best speller on the whole cul-de-sac. Maybe the universe."]] },
+        lines: [["dad", "The Jumblies hung my newspaper on the ceiling fan. I read the whole sports page going in circles."], ["dad", "I tried to make toast and found the toaster in the bathtub. It still made toast. Just... damper."], ["dad", "Go get 'em, champ. You're the best speller on the whole cul-de-sac. Maybe the universe."]] },
       { id: "ortega", name: "Mrs. Ortega", model: { hair: "curls", hairColor: "#2a1a14", top: "#e8a040", eyes: "#3a2a1a", skin: "#c89a6a", scale: 1.15 }, at: [-14, 12], wander: 3, quest: "balls",
         lines: [["ortega", "Isla! You're getting so tall. And so smart! I saw your picture in the school newsletter."]] },
       { id: "henderson", name: "Mr. Henderson", model: { hair: "messy", hairColor: "#c8c8c8", top: "#5a8a5a", glasses: "#6a4a2a", scale: 1.2 }, at: [8, 12], wander: 3, quest: "pages",
@@ -83,7 +85,7 @@ window.STORY = (function () {
     ],
     school: [
       { id: "mk", name: "Ms. K", model: { hair: "wavy", hairColor: "#2a1a14", top: "#4a8ab8", skin: "#e0b08a", scale: 1.2 }, at: [8, -2], wander: 2,
-        lines: [["mk", "Our class is so proud that you're representing BASIS at the Festival, Isla!"], ["mk", "Today's lesson: 'TAHM.' Hmm. Oh! Math. Today's lesson is math."], ["mk", "Being brave enough to try is the first thing to celebrate. Everything else is a bonus."]] },
+        lines: [["mk", "Our class is so proud that you're representing BASIS at the Festival, Isla!"], ["mk", "The Jumblies stacked every desk on top of my desk. Today's lesson is gravity, apparently."], ["mk", "Being brave enough to try is the first thing to celebrate. Everything else is a bonus."]] },
       { id: "diaz", name: "Mr. Diaz", model: { hair: "messy", hairColor: "#2a2a2a", top: "#3a5a8a", skin: "#c8946a", scale: 1.2 }, at: [-2, 8], wander: 4, quest: "keys",
         lines: [["diaz", "My knees always know when something strange is going on. Today they're doing the cha-cha."]] },
       { id: "fenwick", name: "Mrs. Fenwick", model: { hair: "bun", hairColor: "#c8c8d0", top: "#8a4a8a", glasses: "#8a6a2a", scale: 1.15 }, at: [-17, 0], wander: 2,
@@ -282,7 +284,7 @@ window.STORY = (function () {
           after: [["mom", "Well! That's the tidiest kitchen I've had in years. Thank you, sweetheart."], ["kuromi", "My hood is bow-free. Everything is right with the world. Mostly. I'm still hungry."], ["isla", "Now the street! The Jumblies knocked every sign crooked out there."]] },
         { team: ["george", "shoemi", "kuromi", "baku"], gate: true,
           enc: { type: "puzzle", title: "The Topsy-Turvy Street", goal: "Every sign on the cul-de-sac is knocked crooked. Every word straightens one out!", done: "The street makes sense again!", pool: "home", music: "home" },
-          start: [["dad", "The street sign says 'PEPPERMINT DRIVE' is 'PRETTPIMEN VERDI.' Which sounds like a nice restaurant, honestly."], ["isla", "Ten signs. Ten words. Let's go, team!"]],
+          start: [["dad", "Every street sign is pointing at the sky. I followed one and ended up on the roof. Nice view, honestly."], ["isla", "Ten signs. Ten words. Let's go, team!"]],
           after: [["isla", "That's the whole street! Now, school. The Jumblies went through the basement doors."], ["george", "To the school! For JUSTICE! ...Is that evil? I can't tell anymore."]] },
       ],
       end: ["festival"], hat: "cowboy",
@@ -302,11 +304,11 @@ window.STORY = (function () {
       stages: [
         { team: ["kuromi", "baku", "miffy", "george", "shoemi"],
           enc: { type: "puzzle", title: "The Library Shuffle", goal: "The Jumblies knocked the books off the shelves! Every word puts one back.", done: "The library is in alphabetical order again!", pool: "school", music: "mischief" },
-          start: [["fenwick", "'TAHRYR POTERT and the SOREREC'S TOENS.' This is unacceptable."], ["isla", "Don't worry, Mrs. Fenwick. We'll fix every shelf."], ["miffy", "I will hold the books. Holding books is my favorite."]],
+          start: [["fenwick", "The cookbooks are in Poetry. The atlases are in the fish tank. This is unacceptable."], ["isla", "Don't worry, Mrs. Fenwick. We'll fix every shelf."], ["miffy", "I will hold the books. Holding books is my favorite."]],
           after: [["fenwick", "Every title is correct. Isla, you've earned unlimited library privileges. You had them already. Now they're EXTRA unlimited."], ["shoemi", "WHERE DID THE JUMBLIES GO?"], ["kuromi", "Outside. To the playground. They're playing tag with the kindergarteners. And WINNING."]] },
         { team: ["kuromi", "baku", "miffy", "george", "shoemi"], kind: "whack",
           enc: { type: "battle", title: "Recess Rumble", foe: "The Playground Jumblies", goal: "Jumblies all over the playground! Tap the glowing one, then spell its word to catch it!", done: "Every Jumbly caught. Recess is saved!", pool: "school", music: "guards", kind: "whack" },
-          start: [["maya", "Isla! The slide says 'DELIS' and the swings say 'GWINSS'! Everybody's confused!"], ["kuromi", "Leave this to me. I'm an expert in chaos. Professionally."], ["isla", "Let's do it together. Tap the glowing one!"]],
+          start: [["maya", "Isla! The slide is upside down and the swings are tied in a bow! Everybody's confused!"], ["kuromi", "Leave this to me. I'm an expert in chaos. Professionally."], ["isla", "Let's do it together. Tap the glowing one!"]],
           after: [["eli", "That was AWESOME. Isla, you're like a superhero. A spelling superhero."], ["isla", "Thanks, Eli! But it was everybody. Kuromi caught three by herself!"], ["kuromi", "Four. I caught four. One was hiding in my hood."]] },
         { team: ["kuromi", "baku", "miffy", "george", "shoemi"], gate: true,
           enc: { type: "puzzle", title: "The Six Doors", goal: "The last Jumblies jammed the six doors' locks. Every word opens one lock, until the doors swing wide.", done: "All six doors are open!", pool: "school", music: "tangled" },
@@ -356,7 +358,7 @@ window.STORY = (function () {
       stages: [
         { team: ["seven", "hermione", "kuromi", "baku", "george", "shoemi"],
           enc: { type: "puzzle", title: "The Bakery Muddle", goal: "The Jumblies swapped the sugar and the salt and hid the raisins in the teapot! Every word bakes one loaf right.", done: "The whole bakery smells like fresh bread!", pool: "bakery", music: "soup" },
-          start: [["crumb", "My recipe says 'Add two cups of RFOLU.' What's RFOLU? I've been a baker for forty years and I've never met a RFOLU."], ["shoemi", "CAN I ADD A BEETLE?"], ["crumb", "No beetles in my bakery, young shoe."], ["isla", "Every word, one loaf. Let's bake!"]],
+          start: [["crumb", "The Jumblies put the flour in the oven and the bread in the flour bin! Forty years a baker, and I've never seen such a muddle."], ["shoemi", "CAN I ADD A BEETLE?"], ["crumb", "No beetles in my bakery, young shoe."], ["isla", "Every word, one loaf. Let's bake!"]],
           after: [["crumb", "Ten perfect loaves! Isla, you're a natural. If the spelling doesn't work out, there's always bread."], ["kuromi", "I ate one. For quality control. It was very good quality."], ["seven", "The Moon Clock! It's doing loop-the-loops!"]] },
         { team: ["seven", "hermione", "kuromi", "baku", "george", "shoemi"], kind: "knot",
           enc: { type: "puzzle", title: "The Moon Clock Runs Silly", goal: "The Jumblies tied the clock's gears in a knot! Tap the gear with the biggest number, then spell to untangle it.", done: "Tick, tock, forward!", pool: "space", music: "tangled" },
@@ -383,7 +385,7 @@ window.STORY = (function () {
       stages: [
         { team: ["lionblaze", "dovewing", "seven", "hermione", "kuromi", "baku", "george"],
           enc: { type: "puzzle", title: "The Gathering Stones", goal: "The Jumblies knocked the Gathering Stones crooked. Every word sets one right.", done: "Every Clan is in its rightful place!", pool: "forest", music: "forest" },
-          start: [["firestar", "The stones say 'THUNDLERCAN' and 'RIVLERCAN.' The Clans are very confused. And a little offended."], ["isla", "We'll set every stone right."]],
+          start: [["firestar", "The Jumblies rolled every Clan's stone to the wrong side of the hollow. The Clans are very confused. And a little offended."], ["isla", "We'll set every stone right."]],
           after: [["firestar", "Well done, Greeneyes. Every Clan is happy. That has never happened before. Not once."], ["lionblaze", "The fresh-kill pile! The Jumblies are juggling the mice!"]] },
         { team: ["lionblaze", "dovewing", "seven", "hermione", "kuromi", "baku", "george"], kind: "whack",
           enc: { type: "battle", title: "The Fresh-Kill Frenzy", foe: "The Juggling Jumblies", goal: "Jumblies juggling the Festival feast! Tap the glowing one, spell, and save the snacks!", done: "The feast is saved!", pool: "forest", music: "guards", kind: "whack" },
@@ -587,7 +589,7 @@ window.STORY = (function () {
   // everyone you can talk to gets a name for the dialog box
   Object.keys(NPCS).forEach(function (w) { NPCS[w].forEach(function (n) { if (!NAMES[n.id]) NAMES[n.id] = n.name; }); });
   NAMES.portrait1 = "Sir Cadogan (a portrait)"; NAMES.portrait2 = "The Fat Lady (a portrait)"; NAMES.meowth = "Meowth";
-  return { WORLDS: WORLDS, NAMES: NAMES, COLORS: COLORS, CHEERS: CHEERS, CLUES: CLUES, POOLS: POOLS, NPCS: NPCS, QUESTS: QUESTS, CINE: CINE, SCENES: SCENES, CATCH: CATCH };
+  return { WORLDS: WORLDS, NAMES: NAMES, COLORS: COLORS, CHEERS: CHEERS, CLUES: CLUES, POOLS: POOLS, NPCS: NPCS, QUESTS: QUESTS, QUEST_INTRO: QUEST_INTRO, CINE: CINE, SCENES: SCENES, CATCH: CATCH };
 })();
 
 // Spelling-bee words, wherever they turn up in the story, are shown bigger, bold and in colour.

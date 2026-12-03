@@ -214,10 +214,10 @@ window.GAME = (function () {
     });
   }
   var toastT = null;
-  function toast(html, color) {
+  function toast(html, color, secs) {
     var el = $("toast"); el.innerHTML = html; el.style.setProperty("--tc", color || "#ffd36b");
     el.classList.remove("on"); void el.offsetWidth; el.classList.add("on");
-    clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove("on"); }, 3200);
+    clearTimeout(toastT); toastT = setTimeout(function () { el.classList.remove("on"); }, (secs || 3.2) * 1000);
   }
 
   // ---------------------------------------------------------------- tapping things in a challenge
@@ -354,8 +354,6 @@ window.GAME = (function () {
   }
   // Kuromi's souvenir, hidden somewhere off the path
   function buildHat() {
-    if (talkTarget && !busy && Math.hypot(pos.x - talkTarget.obj.position.x, pos.z - talkTarget.obj.position.z) < 2.3) { target = null; isla.userData.mode = "idle"; talkTo(talkTarget); }
-    qItems.slice().forEach(function (it) { it.m.rotation.y = t * 2; it.m.position.y = 0.6 + Math.sin(t * 2.5 + it.k) * 0.15; if (!busy && Math.hypot(pos.x - it.g.position.x, pos.z - it.g.position.z) < 1.5) grabQuestItem(it); });
     if (hatItem) { W.scene.remove(hatItem); hatItem = null; }
     var h = CAST.HATS.filter(function (x) { return x.world === WD.id; })[0];
     if (!h || !W.hatSpot || P.hats.indexOf(h.id) >= 0) return;
@@ -410,7 +408,24 @@ window.GAME = (function () {
       });
     });
   }
+  // each quest item asks for one word before Isla picks it up
   function grabQuestItem(it) {
+    if (window.__questNoSpell) return takeQuestItem(it);
+    busy = true; target = null; hint(false);
+    var q = STORY.QUESTS[it.id], at = it.g.position.clone(), n = questGot(it.id).length + 1;
+    mode = "challenge"; document.body.className = "challenge";
+    encCam = { pos: at.clone().add(V(0.6, 3.0, 4.6)), look: at.clone().add(V(0, 0.8, 0)) };
+    AUDIO.sfx("tap");
+    return SPELL.run({ settings: S, total: 1, title: q.title + " (" + n + " of " + q.spots.length + ")", goal: "Spell the word to pick it up!", type: "puzzle", doneText: "Got it!",
+      pool: STORY.POOLS[q.world] || null,
+      onCorrect: function (i, word, combo) { return castLetters(word, at.clone().add(V(0, 0.8, 0)), combo); },
+      onMiss: function () { return C.wait(0.3); } }).then(function () {
+      encCam = null; mode = "explore"; document.body.className = "explore"; snapCam();
+      takeQuestItem(it); busy = false;
+    });
+  }
+  function takeQuestItem(it) {
+    if (qItems.indexOf(it) < 0) return;
     qItems.splice(qItems.indexOf(it), 1); W.scene.remove(it.g);
     var Q = P.quests[it.id]; Q.got = Q.got || []; Q.got.push(it.k); saveP();
     var q = STORY.QUESTS[it.id], n = Q.got.length;
@@ -550,6 +565,8 @@ window.GAME = (function () {
       hatItem.userData.hm.rotation.y = t * 1.2; hatItem.userData.hm.position.y = 0.6 + Math.sin(t * 2) * 0.15;
       if (Math.hypot(pos.x - hatItem.position.x, pos.z - hatItem.position.z) < 1.5 && !busy) grabHat();
     }
+    if (talkTarget && !busy && Math.hypot(pos.x - talkTarget.obj.position.x, pos.z - talkTarget.obj.position.z) < 2.3) { target = null; isla.userData.mode = "idle"; talkTo(talkTarget); }
+    qItems.slice().forEach(function (it) { it.m.rotation.y = t * 2; it.m.position.y = 0.6 + Math.sin(t * 2.5 + it.k) * 0.15; if (!busy && Math.hypot(pos.x - it.g.position.x, pos.z - it.g.position.z) < 1.5) grabQuestItem(it); });
     if (beacon) { beacon.userData.ring.scale.setScalar(1 + Math.sin(t * 3) * 0.1); beacon.userData.beam.material.opacity = 0.16 + Math.sin(t * 2) * 0.06; }
     if (marker && marker.parent) { marker.userData.t += dt; marker.scale.setScalar(1 + marker.userData.t * 1.2); marker.material.opacity = Math.max(0, 0.9 - marker.userData.t * 1.4); if (marker.userData.t > 0.7) W.scene.remove(marker); }
     var es = SW().spot, ed = Math.hypot(pos.x - es.x, pos.z - es.z);
@@ -643,10 +660,13 @@ window.GAME = (function () {
     return C.wait(2.2).then(function () { el.classList.remove("on"); });
   }
   // one challenge is finished: on to the next one, or the end of the world
+  var questToast = false;
   function stageDone() {
     var D = SD(); wideSlots = false;
     if ((P.stage || 0) >= WD.stages.length - 1) { P.stage = 0; return say(D.after || []).then(finishWorld); }
     return say(D.after || []).then(function () {
+      if (WD.id === "home" && (P.stage || 0) === 1 && !P.questTip && questState("balls") === "new") { P.questTip = true; saveP(); questToast = true; return say(STORY.QUEST_INTRO); }
+    }).then(function () {
       P.stage = (P.stage || 0) + 1; saveP(); hudNum();
       var N = SD();
       C.tween(1.2, function (k) { W.vivid.set(C.lerp(vivBase() - 0.12, vivBase(), k)); });
@@ -665,6 +685,7 @@ window.GAME = (function () {
         camPos.copy(cam.position); camLook.copy(encCam ? encCam.look : camLook); encCam = null;
         mode = "explore"; busy = false; document.body.className = "explore";
         refreshBeacon(); hint(true); AUDIO.play(WD.music);
+        if (questToast) C.wait(1.2).then(function () { if (!questToast || mode !== "explore") return; questToast = false; toast("<b>Side quests!</b> A gold ❗ over someone's head means they need help. Tap them to start a quest, then spell a word to pick up each thing they lost.", "#ffd24a", 8); });
       });
     });
   }
@@ -897,7 +918,7 @@ window.GAME = (function () {
     requestAnimationFrame(loop);
     CINE.fade(0, 1.2);
     setTimeout(function () { KIT.get(STORY.WORLDS[P.world].id); }, 600);
-    window.__isla = { talkTo: talkTo, qItems: function () { return qItems; }, grab: grabQuestItem, P: function () { return P; }, setStage: function (k) { P.stage = k; saveP(); }, W: function () { return W; }, S: S, startChallenge: startChallenge, enterWorld: enterWorld, collectAll: function () { letters.slice().forEach(collect); }, watch: watch, M: M, members: function () { return members; } };
+    window.__isla = { talkTo: talkTo, walkToNpc: function (n) { talkTarget = n; setTarget(n.obj.position.clone(), true); }, walkTo: function (x, z) { setTarget(V(x, 0, z), false); }, isla: function () { return isla; }, qItems: function () { return qItems; }, grab: grabQuestItem, P: function () { return P; }, setStage: function (k) { P.stage = k; saveP(); }, W: function () { return W; }, S: S, startChallenge: startChallenge, enterWorld: enterWorld, collectAll: function () { letters.slice().forEach(collect); }, watch: watch, M: M, members: function () { return members; } };
   }
   var api = { isla: isla, M: M, boot: boot, settings: S, placeTeam: placeTeam, tickTeam: tickTeam, say: say, pick: pick, toast: toast, members: function () { return members; }, setMembers: setMembers, P: function () { return P; } };
   return api;
