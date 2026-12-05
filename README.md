@@ -36,6 +36,7 @@ There are 8 cutscenes, all skippable and replayable from **Chapters**: The Invit
 - **Challenge variety:** spelling puzzles, whack-the-glowing-Jumbly battles, clue hunts (portraits and Pokémon give hints), and last-in-first-out knots.
 - The team grows chapter by chapter, and only current team members cheer.
 - Brighter, more detailed worlds: flowers, butterflies, birds, clouds, and bloom lighting.
+- Graphics pass (Dec 2026): smooth edges through the glow pass, glow only on things that shine, world-space surface detail on every big surface, cobblestones (Ravenskill, Hogwarts walks), a spring lawn in the Hogwarts courtyard, steel deck plating in the Star Lab, golden sand and surf foam at the Seventh Sea, painted clouds in daytime skies, pollen and fireflies, a twilight festival with strings of lights, and a camera that slides in when scenery would hide Isla.
 
 ## Testing
 Open `?test` for the fake clock and helpers. `__isla.watch('finale')` replays a cutscene, and `__step(n)` advances n quarter-seconds. Set `window.__autoSpell = true` to auto-answer.

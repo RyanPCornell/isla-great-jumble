@@ -12,6 +12,8 @@ LIFE.legacy("starlab", function (W) {
   if (W.objs.fake) W.objs.fake.visible = false; if (W.objs.zero) W.objs.zero.visible = false; if (W.objs.column) W.objs.column.visible = false;
   if (W.objs.setScreens) W.objs.setScreens(1);
   W.look = { bloom: 0.5, vig: 0.36 };
+  // the deck plating: brushed blue-grey steel instead of bright white (seams are drawn by the tile shader)
+  C.repaint(W.ground, function (x, z, y, c) { if (y < -1 || z < WZ) return null; if (c.b > 0.68 && c.b - c.r < 0.12) return (Math.floor((x + 100) / 3) + Math.floor((z + 100) / 3)) % 2 ? "#a8b2c6" : "#9ea8bc"; return null; }, true);
   // festival ribbons and floating lanterns across the deck
   for (var i = 0; i < 14; i++) { var ln = C.glowSprite(["#ffd36b", "#9ad8ff", "#ff9ad0"][i % 3], 1.4, 0.8); ln.position.set(-15 + i * 2.3, 7 + Math.sin(i) * 0.5, -2 + Math.cos(i * 1.3) * 6); scene.add(ln); }
   var stars2 = C.field({ n: 120, r: 22, y0: 2, y1: 12, size: 0.2, color: "#bcd8ff", wander: 0.1, pulse: true }); stars2.position.z = 3; scene.add(stars2); W.ticks.push(function (t, dt) { stars2.userData.tick(t, dt); });

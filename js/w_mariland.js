@@ -10,15 +10,15 @@ KIT.register("mariland", function () {
   var C = CORE, T = THREE, K = KIT, V = K.V, std = C.std, mesh = C.mesh, tw = K.tw, wait = K.wait;
   var W = K.World("mariland"), r = C.rng(888);
   var B0 = W.B0 = K.base({
-    fog: "#ffe0f0", fogNear: 50, fogFar: 170,
-    sky: { top: "#7ab0f8", mid: "#ffd8ec", bot: "#fff4e0", sunDir: V(0.3, 0.5, -0.6), sun: "#fff4d0", sunSize: 1.2 },
+    fog: "#ffd4ea", fogNear: 70, fogFar: 200,
+    sky: { top: "#5a98f0", mid: "#ffcce6", bot: "#fff4e0", sunDir: V(0.3, 0.5, -0.6), sun: "#fff4d0", sunSize: 1.2 },
     env: ["#ffd8ec", "#fff4e0", "#c89aa8"],
-    light: { sky: "#fff0f8", ground: "#c8a0b0", hemi: 0.8, sun: "#fff4e8", sunI: 1.2, sunPos: V(20, 40, 25), shadowR: 45 },
+    light: { sky: "#fff0f8", ground: "#b0809a", hemi: 0.66, sun: "#fff0e0", sunI: 1.3, sunPos: V(20, 40, 25), shadowR: 45 },
   });
   var scene = W.scene = B0.scene; K.tickable(W, B0.sky); W.look = { bloom: 0.45, vig: 0.28, warm: 0.04 };
   W.heightAt = function (x, z) { var d = Math.hypot(x, z - 4); return d > 30 ? (d - 30) * 0.3 : (C.fbm(x * 0.07, z * 0.07, 2) - 0.5) * 0.4; };
   W.walkable = function (x, z) { return Math.hypot(x, z - 4) < 27 && !(Math.hypot(x - 14, z - 4) < 3.2); };
-  var ground = W.ground = C.terrain(140, 120, W.heightAt, function (x, z) { var n = C.noise(x * 0.3, z * 0.3), d = Math.hypot(x, z - 4); if (d > 28) return n > 0.5 ? "#9ad890" : "#8ac880"; return n > 0.6 ? "#b8eaa0" : n > 0.3 ? "#a8e090" : "#c0f0a8"; });
+  var ground = W.ground = C.terrain(140, 120, W.heightAt, function (x, z) { var n = C.noise(x * 0.3, z * 0.3), d = Math.hypot(x, z - 4); if (d > 28) return n > 0.5 ? "#6cc066" : "#5eb45c"; var m = C.fbm(x * 0.12, z * 0.12, 3); return m > 0.58 ? "#7ccc68" : n > 0.6 ? "#8cd874" : n > 0.3 ? "#84d26e" : "#96de7c"; });
   scene.add(ground);
   var B = K.Batch({ r: 0.75 });
   // a winding pastel path

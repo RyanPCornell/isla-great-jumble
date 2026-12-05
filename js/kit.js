@@ -340,10 +340,33 @@ window.KIT = (function () {
     if (!cache[id]) {
       var W = cache[id] = BUILDERS[id]();
       W.ticks.push(function (t) { C.tickWind(t); tickKnots(t); });
+      polish(W, id);
     }
     return cache[id];
   }
   function has(id) { return !!cache[id]; }
+  // ---------------------------------------------------------------- the graphics pass, run once on every world
+  // Surface detail on big surfaces, painted clouds in daytime skies.
+  var GFX = {
+    home: { clouds: 0.6, motes: {} }, school: { clouds: 0.55 }, hogwarts: { clouds: 0.6, motes: {}, cobble: 1.25 }, ravenskill: { clouds: 0.6, motes: {}, cobble: 1.5 },
+    forest: { clouds: 0.5, motes: { color: "#ffe6a0", n: 180 } }, starlab: { clouds: 0, tile: 3, groundAmp: [0.08, 0.05] }, sea: { clouds: 0.65, motes: { n: 90, op: 0.4 } }, mariland: { clouds: 0.7, motes: { color: "#ffd0ec", n: 160 }, cloudCol: "#fff2fa" }, park: { clouds: 0.25, motes: { color: "#d8ff8a", n: 200, size: 0.18, op: 0.9, pulse: true }, cloudCol: "#c8b8ff" },
+  };
+  function polish(W, id) {
+    var g = GFX[id] || {};
+    if (W.polish) W.polish();
+    if (W.ground && W.ground.material) { W.ground.userData.detAmp = g.groundAmp || [0.2, 0.11]; if (g.cobble) W.ground.material.userData.cobble = g.cobble; if (g.tile) W.ground.material.userData.tile = g.tile; }
+    C.detail(W.scene, g.detail);
+    // floating motes: sunlit pollen by day, fireflies at the twilight festival
+    if (g.motes) {
+      var mo = C.field({ n: g.motes.n || 140, r: 26, y0: 0.4, y1: 6, size: g.motes.size || 0.13, color: g.motes.color || "#fff2c0", op: g.motes.op || 0.55, wander: 0.35, vy: 0.05, pulse: !!g.motes.pulse });
+      mo.position.set(W.spawn ? W.spawn.x * 0.5 : 0, 0, W.spawn ? W.spawn.z * 0.4 : 0); W.scene.add(mo);
+      W.ticks.push(function (t, dt) { mo.userData.tick(t, dt); });
+    }
+    W.scene.traverse(function (o) {
+      var u = o.material && o.material.uniforms;
+      if (u && u.cloud) { u.cloud.value = g.clouds || 0; if (g.cloudCol) u.cloudCol.value.set(g.cloudCol); }
+    });
+  }
 
   return {
     V: V, tw: tw, wait: wait, Batch: Batch, base: base, World: World, tickable: tickable, box: box, round: round,

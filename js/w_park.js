@@ -15,15 +15,31 @@ KIT.register("park", function () {
     fog: "#3a2a6a", fogNear: 60, fogFar: 190,
     sky: { top: "#0a0a2a", mid: "#4a3a8a", bot: "#e88aa8", stars: 1.4, aurora: 0.6, sunDir: V(0.2, 0.1, -1), sun: "#ffc8a0", sunSize: 1.6 },
     env: ["#4a3a8a", "#e8a0c0", "#2a1a3a"],
-    light: { sky: "#e8d8ff", ground: "#5a4a6a", hemi: 0.95, sun: "#ffe8d0", sunI: 1.25, sunPos: V(15, 40, 25), shadowR: 45 },
+    light: { sky: "#c8b8ff", ground: "#4a3a5a", hemi: 0.72, sun: "#ffd8c0", sunI: 1.05, sunPos: V(15, 40, 25), shadowR: 45 },
   });
   var scene = W.scene = B0.scene; K.tickable(W, B0.sky); W.look = { bloom: 0.42, vig: 0.34, warm: 0.04 };
   W.heightAt = function (x, z) { var d = Math.hypot(x, z - 4); return d > 30 ? -(d - 30) * 0.8 : (C.fbm(x * 0.06, z * 0.06, 2) - 0.5) * 0.5; };
   W.walkable = function (x, z) { return Math.hypot(x, z - 4) < 28; };
-  var ground = W.ground = C.terrain(110, 110, W.heightAt, function (x, z) { var n = C.noise(x * 0.3, z * 0.3); return n > 0.55 ? "#6ac85a" : n > 0.3 ? "#5ab84e" : "#7ad46a"; });
+  var ground = W.ground = C.terrain(110, 110, W.heightAt, function (x, z) { var n = C.noise(x * 0.3, z * 0.3); var m = C.fbm(x * 0.1, z * 0.1, 3); return m > 0.58 ? "#3e8e4a" : n > 0.55 ? "#4a9e52" : n > 0.3 ? "#44964e" : "#52a858"; });
   scene.add(ground);
   var under = mesh(new T.ConeGeometry(31, 26, 24, 3), std("#5a4a6a", { flat: true }), 0, -14, 4); under.rotation.x = Math.PI; scene.add(under);
-  var gr = C.grass({ n: 3000, x0: -28, x1: 28, z0: -24, z1: 32, inside: function (x, z) { return Math.hypot(x, z - 4) < 27; }, heightAt: W.heightAt, colors: ["#5ab84a", "#6ac85a", "#4ea83e"], h: 0.4, seed: 91 }); scene.add(gr);
+  var gr = C.grass({ n: 3000, x0: -28, x1: 28, z0: -24, z1: 32, inside: function (x, z) { return Math.hypot(x, z - 4) < 27; }, heightAt: W.heightAt, colors: ["#4aa048", "#56ac50", "#3e9440"], h: 0.4, seed: 91 }); scene.add(gr);
+  // ---- festoon lights: warm bulbs strung between poles all the way around the park
+  (function () {
+    var N = 14, R = 28.8, per = 13, poleM = std("#3a2a40", { r: 0.6 });
+    var bulbs = new T.InstancedMesh(new T.SphereGeometry(0.11, 8, 6), new T.MeshBasicMaterial({ color: "#ffffff", toneMapped: false }), N * per);
+    var dm = new T.Object3D(), col = new T.Color(), k = 0, pts = [];
+    for (var i = 0; i < N; i++) { var a = i / N * Math.PI * 2, x = Math.cos(a) * R, z = Math.sin(a) * R + 4, y = W.heightAt(x, z); pts.push(V(x, y + 4.2, z)); var pole = mesh(new T.CylinderGeometry(0.08, 0.1, 4.3, 8), poleM, x, y + 2.15, z); scene.add(pole); }
+    for (i = 0; i < N; i++) {
+      var A = pts[i], Bp = pts[(i + 1) % N], wire = [];
+      for (var j = 0; j <= per; j++) {
+        var t = j / per, p = A.clone().lerp(Bp, t); p.y -= Math.sin(t * Math.PI) * 1.1; wire.push(p);
+        if (j < per) { dm.position.copy(p).y -= 0.14; dm.updateMatrix(); bulbs.setMatrixAt(k, dm.matrix); col.set(["#ffd890", "#ff9ac8", "#9ad8ff", "#fff0b0", "#c8a0ff"][k % 5]).multiplyScalar(1.6); bulbs.setColorAt(k, col); k++; }
+      }
+      scene.add(new T.Line(new T.BufferGeometry().setFromPoints(wire), new T.LineBasicMaterial({ color: "#2a1a30" })));
+    }
+    bulbs.castShadow = false; scene.add(bulbs);
+  })();
   LIFE.garden(W, { flowers: { n: 1200, x0: -27, x1: 27, z0: -22, z1: 31, colors: ["#ff7ab8", "#ffd84a", "#ffffff", "#a87aff", "#7ad8ff"], seed: 92, inside: function (x, z) { return Math.hypot(x, z - 4) < 26 && Math.abs(x) > 2; } },
     butterflies: { x: 0, z: 6, r: 18, n: 18 }, birds: { x: 0, z: 0, n: 6, color: "#ffe8f0" } });
   // old friendly numbers drifting in the sky

@@ -286,9 +286,33 @@ window.GAME = (function () {
     $("hudNum").textContent = (WD.finale ? "Finale" : "Chapter " + WD.num + " of 9") + "  ·  Challenge " + Math.min(n, (P.stage || 0) + 1) + " of " + n;
   }
   function camOffset() { var portrait = cam.aspect < 1; return V(0, portrait ? 10.5 : 7.4, portrait ? 13 : 10.5); }
+  // keep scenery (a tree line, a wall) from hiding Isla: if something solid sits between
+  // her and the camera, the camera slides in closer until she's in view again
+  var solids = null, solidsW = null, camN = 0, camHit = 1, rayc = new T.Raycaster();
+  function camClear(at, want, now) {
+    if (solidsW !== W) {
+      solidsW = W; solids = [];
+      var sz = new T.Vector3(), bx = new T.Box3();
+      W.scene.traverse(function (o) {
+        if (!o.isMesh || o.isInstancedMesh || !o.material || o.material.transparent || o.material.visible === false || !o.castShadow) return;
+        if (bx.setFromObject(o).getSize(sz).length() < 3) return;
+        solids.push(o);
+      });
+    }
+    if (now || ++camN % 4 === 0) {
+      var head = at.clone().add(V(0, 1.4, 0)), d = want.clone().sub(head), L = d.length(); d.normalize();
+      rayc.set(head, d); rayc.far = L;
+      var hit = 1;
+      try { var h = rayc.intersectObjects(solids.filter(function (o) { return o.visible && o.parent; }), false)[0]; if (h && h.distance > 0.8) hit = Math.max(0.28, (h.distance - 0.7) / L); } catch (e) {}
+      camHit = now ? hit : (hit < camHit ? hit : C.lerp(camHit, hit, 0.35));
+    }
+    if (camHit >= 0.999) return want;
+    var hd = at.clone().add(V(0, 1.4, 0));
+    return hd.add(want.clone().sub(hd).multiplyScalar(camHit)).add(V(0, (1 - camHit) * 1.6, 0));
+  }
   function snapCam() {
     camLook.copy(isla.position).add(V(0, 1.2, -3.4));
-    camPos.copy(isla.position).add(camOffset());
+    camPos.copy(camClear(isla.position, isla.position.clone().add(camOffset()), true));
     cam.position.copy(camPos); cam.lookAt(camLook);
   }
 
@@ -593,7 +617,7 @@ window.GAME = (function () {
       else { if (f.userData.mode === "walk") f.userData.mode = "idle"; f.rotation.y += (((isla.rotation.y - f.rotation.y + Math.PI * 3) % (Math.PI * 2)) - Math.PI) * Math.min(1, dt * 3); }
     });
     tickTeam(dt);
-    var wantPos = pos.clone().add(camOffset()), wantLook = pos.clone().add(V(0, 1.2, -3.4));
+    var wantPos = camClear(pos, pos.clone().add(camOffset()), false), wantLook = pos.clone().add(V(0, 1.2, -3.4));
     camPos.lerp(wantPos, Math.min(1, dt * 3)); camLook.lerp(wantLook, Math.min(1, dt * 4));
     cam.position.copy(camPos); cam.lookAt(camLook);
   }
@@ -614,7 +638,7 @@ window.GAME = (function () {
     isla.userData.mode = "walk"; isla.userData.speed = 3;
     C.tween(1.4, function (k) {
       isla.position.lerpVectors(from, to, k); if (E.islaY == null) isla.position.y = W.heightAt(isla.position.x, isla.position.z);
-      members.forEach(function (id) { var sp = slotPos(id, tAt, face); sp.y = W.heightAt(sp.x, sp.z) + (FLYY[id] || 0); M[id].position.lerpVectors(tStarts[id], sp, k); M[id].userData.mode = k < 1 ? "walk" : "idle"; });
+      members.forEach(function (id) { var sp = slotPos(id, tAt, face); sp.y = W.heightAt(sp.x, sp.z) + (FLYY[id] || 0); if (!tStarts[id]) tStarts[id] = M[id].position.clone(); M[id].position.lerpVectors(tStarts[id], sp, k); M[id].userData.mode = k < 1 ? "walk" : "idle"; });
       cam.position.lerpVectors(cFrom, ec.pos, k); camLook.lerpVectors(lFrom, ec.look, k); cam.lookAt(camLook);
     }, function () {
       encCam = ec;

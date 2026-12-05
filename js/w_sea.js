@@ -13,6 +13,8 @@ LIFE.legacy("sea", function (W) {
   if (W.objs.waves) W.objs.waves(0.35);
   LIFE.relight(W, { hemi: 0.8, sunI: 1.45 });
   W.look = { bloom: 0.4, vig: 0.3, warm: 0.05 };
+  // warmer, golden sand (only the pale sand), darker where the waves wet it
+  C.repaint(W.ground, function (x, z, y, c) { if (!(c.r > 0.86 && c.g > 0.8 && c.b > 0.6 && c.b < 0.78)) return null; if (y < 0.12 && y > -0.3) return "#f4f0e2"; if (y < 0.35) return "#d2b27e"; return C.noise(x * 0.25, z * 0.25) > 0.5 ? "#ecd29a" : "#e4c88e"; }, true);
   // ---- beach umbrellas, towels, a sandcastle, flowers in the dunes
   var BB = K.Batch({ r: 0.8 });
   [[-6, 4, "#ff5a8a"], [6, 12, "#5ab8ff"], [-10, 10, "#ffd84a"]].forEach(function (u) {

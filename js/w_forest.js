@@ -70,7 +70,7 @@ LIFE.legacy("forest", function (W) {
     done: function () { king.visible = false; crownJ.forEach(function (j) { j.visible = false; }); },
   });
   W.stages = [stA, stB, stC];
-  W.spawn = { x: 0, z: 32, face: Math.PI };
+  W.spawn = { x: 0, z: 24, face: Math.PI };   // a step in from the tree line, so the camera isn't inside the trees
   W.letterSpots = [[-14, 22], [15, 9], [-17, 2], [13, -3], [-5, 9]];
   W.hatSpot = [-22, 14];   // Luna's lion hat (she lost it at the Gathering)
   W.setStage = function (s) { if (s < 2) LIFE.relight(W, { top: "#5a7ab8", mid: "#c8d8e8", bot: "#e8eef0", hemi: 0.75, sunI: 1.3, sunC: "#fff0d8", stars: 0 }); };

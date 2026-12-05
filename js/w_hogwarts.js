@@ -14,6 +14,13 @@ LIFE.legacy("hogwarts", function (W) {
   (W.objs.plaques || []).forEach(function (p) { p.visible = false; });
   // the candles go out in daylight: hide the instanced candles and their flames
   scene.children.forEach(function (c) { if (c.isInstancedMesh || (c.isPoints && c.material.color && c.material.color.getHexString() === "ffc060")) c.visible = false; });
+  // ---- spring lawn: the courtyard flagstones become grass, with a stone walk down the middle and a stone border by the walls
+  C.repaint(W.ground, function (x, z) {
+    var d = Math.hypot(x, z - 2); if (d > 26.5) return null;
+    if (Math.abs(x) < 3.2 || d > 24.6) return null;
+    var n = C.fbm(x * 0.18, z * 0.18, 3), m = C.noise(x * 0.9, z * 0.9);
+    return n > 0.56 ? (m > 0.5 ? "#5e9e44" : "#57963f") : n > 0.42 ? (m > 0.5 ? "#68aa4a" : "#62a446") : (m > 0.5 ? "#74b452" : "#6cae4c");
+  });
   // ---- spring: grass and flowers inside the walls, butterflies, owls, clouds
   var gr = C.grass({ n: 2200, x0: -26, x1: 26, z0: -24, z1: 28, inside: function (x, z) { return Math.hypot(x, z - 2) < 26 && Math.abs(x) > 3; }, colors: ["#5aa840", "#6ab84a", "#4e9a3a"], h: 0.35, seed: 31 }); scene.add(gr);
   LIFE.garden(W, { flowers: { n: 700, x0: -26, x1: 26, z0: -22, z1: 28, colors: ["#ff7ab8", "#ffd84a", "#ffffff", "#a87aff"], seed: 32, inside: function (x, z) { return Math.hypot(x, z - 2) < 25 && Math.abs(x) > 3; } },
