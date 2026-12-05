@@ -28,7 +28,7 @@ The worlds get jumbled, but the words never do: no scrambled or misspelled text 
 | 8 | Mariland (Kuromi's home, new) | My Melody's Garden · Kuromi's Castle Chaos · The Nice Prank War |
 | 9 | The Festival of Words (Thrum Park, new) | The Festival Gates · The Jumble Storm · A Name for the King · The Grand Bee |
 
-There are 8 cutscenes, all skippable and replayable from **Chapters**: The Invitation, The Pink Bow, One Word at a Time, The Little Crown, Blorf, A Tiny Moon, Come Home All of You, and Everybody Was There.
+There are 11 cutscenes, one between every pair of chapters, all skippable and replayable from **Chapters**: The Invitation, The Pink Bow, One Word at a Time, The Basement Doors, The Little Crown, A Trail of Toy Blocks, Blorf, A Tiny Moon, Across the Seventh Sea, Come Home All of You, and Everybody Was There. Cutscene captions use spelling-bee words, which light up automatically.
 
 ## What's new
 - **NPCs who walk around and talk.** Tap anyone with a 💬. Every world has 3 to 5 of them, and ❗ means they have a side quest.

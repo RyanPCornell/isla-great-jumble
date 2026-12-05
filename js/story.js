@@ -315,7 +315,7 @@ window.STORY = (function () {
           start: [["isla", "The Jumblies went through the doors. Every door. To every world."], ["george", "Then we follow them! Every world! It's a TOUR! A Festival tour!"], ["isla", "That's exactly what it is. Ready, team?"]],
           after: [["hermione", "Isla! The Jumblies are at Hogwarts! The Sorting Hat is wearing itself upside down!"], ["luna", "Hello. I brought you a Quibbler. This issue is about Jumblies. Daddy says they're harmless, mostly. And very ticklish."], ["isla", "Then let's go to Hogwarts!"]] },
       ],
-      end: [], hat: "goggles",
+      end: ["bdoors"], hat: "goggles",
     },
     // ================================================================= 3. HOGWARTS
     {
@@ -369,7 +369,7 @@ window.STORY = (function () {
           start: [["seven", "Every toad in Ravenskill is marching. Pepper's family is leading! Pepper's very proud."], ["george", "I volunteer to lead the parade. As its EVIL GRAND MARSHAL."], ["seven", "...Sure, George."]],
           after: [["thea", "Best parade EVER! Isla, you're Ravenskill's honorary citizen. Forever!"], ["seven", "One of the Jumblies left a trail of toy blocks into the Silver Forest. Toward the Gathering."], ["isla", "Then we follow it!"]] },
       ],
-      end: [], hat: "egypt",
+      end: ["blocks"], hat: "egypt",
     },
     // ================================================================= 5. THE FOREST
     {
@@ -451,7 +451,7 @@ window.STORY = (function () {
           start: [["isla", "When the lighthouse lights, it points to the next door. Every word lights one tile!"]],
           after: [["kuromi", "The lighthouse is pointing at... MARILAND. My HOME. The Jumblies went to MY HOUSE."], ["kuromi", "This is a declaration of war. A cute one. But WAR."], ["isla", "We'll go together. It's your turn to show us your world, Kuromi!"]] },
       ],
-      end: [], hat: "pizza",
+      end: ["lapras"], hat: "pizza",
     },
     // ================================================================= 8. MARILAND
     {
@@ -539,11 +539,25 @@ window.STORY = (function () {
       "\"And then the Festival,\" whispered George from the notebook. \"Where I will be EVIL.\" \"Where you will be HELPFUL,\" said Shoe-mi. \"That's what I said.\"",
       "Far away, on a tiny moon past every world, someone small and gray adjusted a crooked crown of toy blocks, and said a single, lonely word: \"Blorf.\"",
     ],
+    bdoors: [
+      "After the last bell, the school was quiet. Mrs. Fenwick hummed a lullaby as she put every book back in perfect alphabetical order.",
+      "Down in the basement, the six doors stood still at last. Isla tiptoed past them, carefully, one by one, and nobody made a peep. Not even George.",
+      "Then the Arithmancy Door began to glow. From behind it came the sound of laughter, and the smell of spring rain on old stone.",
+      "Out popped one last Jumbly in a tiny wizard hat. It blew a ridiculous raspberry, did a little spin, and dove straight back through. \"After it!\" cried Kuromi.",
+      "On the other side, owls wheeled over a courtyard full of butterflies, and the castle bells rang out to welcome them. Hogwarts, in spring.",
+    ],
     crown: [
       "Luna held up the little crown the Jumbly had dropped. It was made of little toy blocks, stacked every which way, and it was very, very crooked.",
       "\"Daddy says a crown means someone is in charge,\" said Luna. \"But this one looks like it belongs to someone who isn't in charge of anything at all.\"",
       "Isla turned it over in her hands. On the inside, scratched very small, was a little drawing: a face, smiling, waiting for someone to smile back.",
       "\"Whoever this belongs to,\" said Isla, \"I want to meet them.\"",
+    ],
+    blocks: [
+      "As the moon clock chimed, the whole town sauntered home from the parade, jovial and sleepy, their lanterns bobbing like fireflies.",
+      "Seven knelt down on the cobbles. A trail of toy blocks, bright as buttons, led out of the square and away beneath the trees.",
+      "Far away, on his tiny moon, the little king peered through a telescope made from a cardboard tube. He had been despondent all week.",
+      "Then he saw a girl waving at a parade of toads. \"Blorf,\" he whispered. And he began to lay down blocks, one by one, so she could find him. It was slow, persistent, hopeful work.",
+      "So into the Silver Forest they went, following the trail through the foliage toward the Gathering, as the first stars came out.",
     ],
     fourtrees: [
       "Under the four great oaks, the little gray sprite sat on the Great Rock, swinging his feet, saying \"Blorf\" to nobody in particular.",
@@ -556,6 +570,13 @@ window.STORY = (function () {
       "He was building a tower of toy blocks. Every time it got almost tall enough to see the other worlds, it fell down. And he started again.",
       "\"He is not bad,\" said Rocky, very quietly. \"He is lonely. Rocky know lonely. Before Grace, Rocky was lonely forty-six years.\"",
       "\"Then we'll make sure he's never lonely again,\" said Isla. And Grace wrote it down in her notebook, and underlined it twice.",
+    ],
+    lapras: [
+      "At sunset, the lighthouse beam swung around and pointed, very decisively, across the water, toward a faraway pink shore.",
+      "\"How do we get all the way over there?\" asked Isla. From beneath the waves rose Lapras, gentle and enormous, and sang one long, undulating note.",
+      "Everyone climbed aboard. Porpoises raced alongside, leaping through the gold, and Pikachu sat at the very front like a tiny captain.",
+      "With great reluctance, Kuromi admitted something. \"I'm not homesick. I'm just a little bit excited to show you my world. That's completely different.\"",
+      "At last they reached Mariland. A panoramic rainbow arched over the candy-colored houses, and on the path, someone in a pink hood was waving with both arms.",
     ],
     invite: [
       "The lighthouse beam swept across the sea, and the sky over Mariland filled with lanterns. Ottoline's letter said: The Festival is ready. Come home, all of you.",
@@ -570,7 +591,7 @@ window.STORY = (function () {
       "And Isla would smile, and say: \"It was the best day. And everybody was there.\"",
     ],
   };
-  var SCENES = [["intro", "The Invitation"], ["omirku", "The Pink Bow"], ["festival", "One Word at a Time"], ["crown", "The Little Crown"], ["fourtrees", "Blorf"], ["telescope", "A Tiny Moon"], ["invite", "Come Home, All of You"], ["finale", "Everybody Was There"]];
+  var SCENES = [["intro", "The Invitation"], ["omirku", "The Pink Bow"], ["festival", "One Word at a Time"], ["bdoors", "The Basement Doors"], ["crown", "The Little Crown"], ["blocks", "A Trail of Toy Blocks"], ["fourtrees", "Blorf"], ["telescope", "A Tiny Moon"], ["lapras", "Across the Seventh Sea"], ["invite", "Come Home, All of You"], ["finale", "Everybody Was There"]];
 
   // clue puzzles: where the last Jumblies are hiding (Hogwarts portraits; Pokémon beach games)
   var CATCH = {

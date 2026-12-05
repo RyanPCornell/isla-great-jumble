@@ -212,4 +212,136 @@
         cam: h.cm([0, 1.6, 22], [0, 18, 40], [0, 1.4, 18], [0, 10, -10]) },
     ];
   }, ["show", "feast", "mischief", "bee", "goodbye"]);
+  // ---------------------------------------------------------------- shared helpers for the newer scenes
+  // light a world for a cutscene (sunset, dusk) and hand back a function that puts it back exactly
+  function tempLight(Wd, o) {
+    var keep = [];
+    Wd.scene.traverse(function (x) {
+      var u = x.material && x.material.uniforms;
+      if (u && u.top) keep.push(function (a) { return function () { u.top.value.copy(a[0]); u.mid.value.copy(a[1]); u.bot.value.copy(a[2]); u.stars.value = a[3]; u.sunSize.value = a[4]; u.sunDir.value.copy(a[5]); if (x.userData.skyC) { x.userData.skyC[0].copy(a[0]); x.userData.skyC[1].copy(a[1]); x.userData.skyC[2].copy(a[2]); } }; }([u.top.value.clone(), u.mid.value.clone(), u.bot.value.clone(), u.stars.value, u.sunSize.value, u.sunDir.value.clone()]));
+      if (x.isLight) keep.push(function (a) { return function () { x.intensity = a[0]; x.color.copy(a[1]); if (x.userData.vivI != null) { x.userData.vivI = a[2]; x.userData.vivC.copy(a[3]); } }; }([x.intensity, x.color.clone(), x.userData.vivI, x.userData.vivC ? x.userData.vivC.clone() : null]));
+    });
+    if (Wd.scene.fog) keep.push(function (a) { return function () { Wd.scene.fog.color.copy(a[0]); Wd.scene.fog.far = a[1]; if (Wd.scene.userData.fogC) Wd.scene.userData.fogC.copy(a[0]); }; }([Wd.scene.fog.color.clone(), Wd.scene.fog.far]));
+    LIFE.relight(Wd, o);
+    return function () { keep.forEach(function (f) { f(); }); Wd.vivid.set(Wd.vivOverride != null ? Wd.vivOverride : 1); };
+  }
+  function cube(col, sz) { return C.mesh(new T.BoxGeometry(sz || 0.3, sz || 0.3, sz || 0.3), C.std(col, { e: col, ei: 0.35, r: 0.5 })); }
+  var BLOCKC = ["#ffd84a", "#7ab8ff", "#ff7ab8", "#7ae0a0", "#c8a8ff"];
+
+  // ======================================================================== 9. the basement doors (end of chapter 2, school -> Hogwarts)
+  CINE.def("bdoors", function (h) {
+    var E = h.env("school"), jum = null, hat = null;
+    function doors() { return O("school").doors; }
+    function sc() { return W("school").scene; }
+    return [
+      // the library after the last bell: Mrs. Fenwick shelving, a lullaby
+      { env: E, dur: 8, cap: 0, start: function () { var s = sc(); h.actors(s, -16.6, 0, -4.2, -2.6, "idle", []); h.put("hermione", s, -15.4, 0, -4.6, -2.4, "idle"); h.put("luna", s, -17.8, 0, -3.6, -2.8, "happy");
+          var fw = (W("school").npcs || []).filter(function (n) { return n.d.id === "fenwick"; })[0]; if (fw) { fw.obj.position.set(-19.2, 0, -7.6); fw.obj.rotation.y = 0.6; } },
+        cam: h.cm([-12.6, 4.4, 2.6], [-14.2, 3.2, -0.4], [-18.4, 1.2, -7.4], [-18.6, 1.4, -8.2]) },
+      // the six doors, quiet at last; Isla tiptoes past
+      { env: E, dur: 8, cap: 1, start: function () { var s = sc(); doors().forEach(function (d) { d.wob = 0; d.light.material.opacity = 0; d.hinge.rotation.y = 0; }); h.actors(s, 43, 0, -5.6, -Math.PI / 2, "walk", []); h.put("hermione", s, 44.4, 0, -4.8, -Math.PI / 2, "walk"); h.put("kuromi", s, 45.6, 0, -5.4, -Math.PI / 2, "walk"); h.put("george", s, 46.6, 0.9, -4.8, -Math.PI / 2, "sneak"); },
+        update: function (k) { var I = GAME.isla, d = -k * 9; I.position.x = 43 + d; M().hermione.position.x = 44.4 + d; M().kuromi.position.x = 45.6 + d; M().george.position.x = 46.6 + d; },
+        cam: h.cm([46, 3.6, 2.6], [37, 3.2, 2.4], [42, 1, -7.4], [33, 1, -7.4]) },
+      // one door begins to glow; laughter behind it
+      { env: E, dur: 8, cap: 2, start: function () { var I = GAME.isla; I.position.set(32.2, 0, -7.2); I.rotation.y = Math.PI + 0.35; mode("isla", "idle"); M().hermione.position.set(33.5, 0, -6.6); M().hermione.rotation.y = Math.PI + 0.5; M().kuromi.position.set(34.7, 0, -7.4); M().kuromi.rotation.y = Math.PI + 0.6; mode("hermione", "cast"); mode("kuromi", "idle"); M().george.position.set(35.6, 0.9, -6.2); M().george.rotation.y = Math.PI + 0.7; },
+        update: function (k) { var d = doors()[0]; d.light.material.opacity = C.clamp(k * 1.4, 0, 0.9); d.hinge.rotation.y = -C.clamp((k - 0.3) * 1.6, 0, 1) * 1.1; d.glow.material.opacity = 0.4 + k * 0.6; if (k > 0.45 && !this._l) { this._l = 1; AUDIO.sfx("giggle"); } },
+        cam: h.cm([30.4, 2.3, -2.4], [30.2, 2, -3.8], [30.2, 1.5, -10.4]) },
+      // a Jumbly in a tiny wizard hat blows a ridiculous raspberry, then dives through
+      { env: E, dur: 7.5, cap: 3, start: function () { var s = sc(); jum = CAST.buildJumbly(); jum.position.set(30, 0, -9.6); jum.rotation.y = 0; jum.userData.mode = "walk"; s.add(jum);
+          hat = new T.Group(); var hc = C.mesh(new T.ConeGeometry(0.2, 0.46, 14), C.std("#4a3aa8", { r: 0.5 }), 0, 0.23, 0); hat.add(hc); var st = C.mesh(new T.OctahedronGeometry(0.06, 0), C.std("#ffd84a", { e: "#ffd84a", ei: 0.8 }), 0.08, 0.2, 0.17); hat.add(st); hat.position.set(0, 0.92, 0); hat.rotation.z = 0.25; jum.add(hat); AUDIO.sfx("pop"); },
+        update: function (k, dt) { if (!jum) return; CAST.animate(jum, dt);
+          if (k < 0.5) { jum.position.z = -9.6 + k * 4; jum.rotation.y = 0; }
+          else { jum.position.z = -7.6 - (k - 0.5) * 6; jum.rotation.y = Math.PI; }
+          if (k > 0.35 && !this._r) { this._r = 1; AUDIO.sfx("squeak"); mode("kuromi", "cheer"); KIT.flashLabel(sc(), "Pbbbt!", V(30, 2.2, -7.4), "#ff9ad0", 1.6); }
+          if (k > 0.82 && !this._g) { this._g = 1; AUDIO.sfx("portal"); C.burst(sc(), V(30, 1.4, -10.2), { color: "#ffe68a", n: 90, speed: 6 }); jum.visible = false; mode("isla", "cheer"); } },
+        end: function () { if (jum && jum.parent) jum.parent.remove(jum); var d = doors()[0]; d.light.material.opacity = 0; d.hinge.rotation.y = 0; },
+        cam: h.cm([30.9, 2, -3.4], [30.6, 1.8, -4.2], [30, 0.55, -8.4]) },
+      // on the other side: Hogwarts in spring
+      { env: h.env("hogwarts"), dur: 9, cap: 4, music: "woven", start: function () { var Wd = W("hogwarts"), s = Wd.scene; h.actors(s, 0, Wd.heightAt(0, 24), 24, Math.PI, "walk", ["hermione", "luna", "kuromi", "baku", "george", "shoemi", "miffy"]); AUDIO.sfx("star"); },
+        update: function (k) { var Wd = W("hogwarts"), I = GAME.isla, z = 24 - k * 8; I.position.set(0, Wd.heightAt(0, z), z); I.userData.mode = k < 0.92 ? "walk" : "happy"; GAME.placeTeam(Wd.scene, I.position, Math.PI, Wd.heightAt); },
+        cam: h.cm([0, 16, 40], [0, 5, 26], [0, 4, -4], [0, 2, 12]) },
+    ];
+  }, ["school", "school", "mischief", "mischief", "woven"]);
+
+  // ======================================================================== 10. a trail of toy blocks (end of chapter 4, Ravenskill -> the Silver Forest)
+  CINE.def("blocks", function (h) {
+    var E = h.env("ravenskill"), undo = null, lan = [], trail = [], mtrail = [], tube = null, ftrail = [], undoF = null;
+    function R() { return W("ravenskill"); }
+    function clear(a) { a.forEach(function (o) { if (o.parent) o.parent.remove(o); }); a.length = 0; }
+    return [
+      // the moon clock chimes; the town saunters home from the parade
+      { env: E, dur: 8.5, cap: 0, start: function () { var Wd = R(), s = Wd.scene; undo = tempLight(Wd, { top: "#1a2a6a", mid: "#c87aa0", bot: "#ffc890", hemi: 0.5, sunI: 0.55, sunC: "#ffa878", stars: 0.5, fog: "#8a6a8a" });
+          if (O("ravenskill").setWheel) O("ravenskill").setWheel(-2.4); AUDIO.sfx("bell");
+          for (var i = 0; i < 26; i++) { var l = C.glowSprite(["#ffd36b", "#ff9ad0", "#9ad8ff"][i % 3], 1.2, 0.9); l.userData.p = V(C.rand(-16, 16), C.rand(1.6, 3.4), C.rand(-12, 18)); s.add(l); lan.push(l); }
+          h.actors(s, 0, Wd.heightAt(0, 10), 10, Math.PI, "happy", ["seven", "hermione", "kuromi", "baku", "george", "shoemi"]); },
+        update: function (k, dt, t) { lan.forEach(function (l, i) { l.position.set(l.userData.p.x + Math.sin(t * 0.4 + i) * 0.4, l.userData.p.y + Math.sin(t * 1.3 + i) * 0.25 + k * 1.2, l.userData.p.z); }); },
+        cam: h.cm([10, 6, 26], [6, 5, 20], [0, 6, -20], [0, 5.4, -22]) },
+      // Seven kneels: a trail of toy blocks, bright as buttons
+      { env: E, dur: 8, cap: 1, start: function () { var Wd = R(), s = Wd.scene; if (O("ravenskill").setWheel) O("ravenskill").setWheel(-0.6);
+          for (var i = 0; i < 16; i++) { var x = 1.6 + i * 0.9, z = 12 + i * 0.75 + Math.sin(i * 0.9) * 0.6, c = cube(BLOCKC[i % 5], 0.26); c.position.set(x, Wd.heightAt(x, z) + 0.13, z); c.rotation.y = i * 0.7; c.scale.setScalar(0.001); s.add(c); trail.push(c); }
+          h.put("seven", s, 1.4, Wd.heightAt(1.4, 11.2), 11.2, 0.9, "sit"); var I = GAME.isla; I.position.set(0.2, Wd.heightAt(0.2, 10.2), 10.2); I.rotation.y = 0.8; mode("isla", "idle"); },
+        update: function (k) { trail.forEach(function (c, i) { var a = C.clamp(k * 22 - i, 0, 1); c.scale.setScalar(C.easeOut(a) + 0.001); }); if (k > 0.55) mode("isla", "happy"); },
+        cam: h.cm([-2.6, 2.6, 16.6], [-2.2, 2.3, 15.4], [1.6, 0.6, 11.8], [5.4, 0.4, 15.2]) },
+      // far away, on his tiny moon: a cardboard telescope, a despondent little king
+      { env: moonEnv, dur: 8.5, cap: 2, music: "web", start: function () { var m = moon(); m.tower.visible = false; m.king.userData.mode = "sad"; m.king.rotation.y = -0.6;
+          if (!tube) { tube = C.mesh(new T.CylinderGeometry(0.09, 0.12, 0.7, 14), C.std("#b8865a", { r: 0.9 })); tube.rotation.x = Math.PI / 2 - 0.35; } m.scene.add(tube); tube.visible = true; },
+        update: function (k) { var m = moon(); tube.position.set(m.king.position.x - 0.3, 1.05, m.king.position.z + 0.45); tube.rotation.set(Math.PI / 2 - 0.35, 0, -0.5); if (k > 0.6) m.king.userData.mode = "idle"; },
+        cam: h.cm([-3.4, 1.8, 3.6], [-2.6, 1.5, 2.6], [-0.2, 1, 0]) },
+      // he saw a girl waving at the toads; he lays down blocks, one by one, so she can find him
+      { env: moonEnv, dur: 9.5, cap: 3, start: function () { var m = moon(); m.king.userData.mode = "walk"; if (tube) tube.visible = false;
+          for (var i = 0; i < 9; i++) { var a = 0.15 + i * 0.13, c = cube(BLOCKC[i % 5], 0.3); c.position.set(Math.sin(a) * 9.02 - 0.0, -9 + Math.cos(a) * 9.02 + 0.15, 0.6); c.position.set(0.6 + i * 0.55, 0, 0); c.position.y = Math.sqrt(Math.max(0, 81 - c.position.x * c.position.x)) - 9 + 0.15; c.scale.setScalar(0.001); m.scene.add(c); mtrail.push(c); } AUDIO.sfx("star"); },
+        update: function (k) { var m = moon(), n = Math.floor(k * 10); m.king.position.x = Math.min(4.6, k * 5.2); m.king.position.y = Math.sqrt(Math.max(0, 81 - m.king.position.x * m.king.position.x)) - 9; m.king.rotation.y = Math.PI / 2;
+          mtrail.forEach(function (c, i) { if (i < n) c.scale.setScalar(1); }); if (n > (this._n || 0)) { this._n = n; AUDIO.sfx("place"); } },
+        end: function () { var m = moon(); clear(mtrail); m.king.position.set(0, 0, 0); m.king.rotation.y = 0; m.tower.visible = true; if (tube) tube.visible = false; },
+        cam: h.cm([2, 3.4, 7], [3.6, 2.4, 5.2], [1.4, 0.6, 0], [3.4, 0.4, 0]) },
+      // into the Silver Forest at dusk, following the blocks through the foliage
+      { env: h.env("forest"), dur: 9.5, cap: 4, music: "forest", start: function () { var Wd = W("forest"), s = Wd.scene; undoF = tempLight(Wd, { top: "#1a2050", mid: "#8a5a8a", bot: "#f0a070", hemi: 0.55, sunI: 0.6, sunC: "#ffa070", stars: 0.6 });
+          for (var i = 0; i < 14; i++) { var z = 24 - i * 1.3, x = Math.sin(i * 0.6) * 1.2 + 0.8, c = cube(BLOCKC[i % 5], 0.26); c.position.set(x, Wd.heightAt(x, z) + 0.13, z); c.rotation.y = i; s.add(c); ftrail.push(c); }
+          h.actors(s, 0, Wd.heightAt(0, 30), 30, Math.PI, "walk", ["seven", "hermione", "kuromi", "baku", "george"]); },
+        update: function (k, dt, t) { var Wd = W("forest"), I = GAME.isla, z = 30 - k * 9; I.position.set(0, Wd.heightAt(0, z), z); GAME.placeTeam(Wd.scene, I.position, Math.PI, Wd.heightAt); ftrail.forEach(function (c, i) { c.material.emissiveIntensity = 0.35 + 0.35 * Math.max(0, Math.sin(t * 3 - i * 0.5)); }); },
+        end: function () { clear(ftrail); if (undoF) undoF(); clear(trail); clear(lan); if (undo) undo(); if (O("ravenskill").setWheel) O("ravenskill").setWheel(-0.6); },
+        cam: h.cm([3, 4.2, 37], [1.6, 3.4, 31], [0, 1.6, 24], [0, 1.6, 14]) },
+    ];
+  }, ["feast", "feast", "web", "web", "forest"]);
+
+  // ======================================================================== 11. across the Seventh Sea (end of chapter 7, the Sea -> Mariland)
+  CINE.def("lapras", function (h) {
+    var E = h.env("sea"), undo = null, lap = null, shore = null, pods = [], mel = null;
+    var RIDERS = [["isla", 0, 0.15], ["kuromi", -0.75, -0.4], ["pikachu", 0, 0.95], ["baku", 0.75, -0.4], ["george", 0, -1.05]];
+    function sdir() { var dx = 14 - shore.x, dz = LZ() + 4 - shore.z, L = Math.hypot(dx, dz) || 1; return [dx / L, dz / L]; }
+    function shoreCam(back, side, up, ahead, lk) { var d = sdir(); C.camera.position.set(shore.x - d[0] * back - d[1] * side, shore.y + up, shore.z - d[1] * back + d[0] * side); var tx = shore.x + d[0] * ahead, tz = shore.z + d[1] * ahead; if (lk) { tx = C.lerp(tx, 14, lk); tz = C.lerp(tz, LZ() + 4, lk); } C.camera.lookAt(tx, shore.y + 1, tz); }
+    function S() { return W("sea"); }
+    function LZ() { return O("sea").LZ || -29; }
+    function findShore() { var Wd = S(), x0 = 14, z0 = LZ() + 4; for (var t = 0; t <= 1; t += 0.02) { var x = x0 * (1 - t), z = z0 * (1 - t); if (Wd.heightAt(x, z) > 0.25) return V(x, Wd.heightAt(x, z), z); } return V(6, 0.4, -14); }
+    function ride(at, face) { lap.position.copy(at); lap.rotation.y = face; var sc = lap.scale.x;
+      RIDERS.forEach(function (r) { var f = r[0] === "isla" ? GAME.isla : M()[r[0]]; if (!f) return; var c = Math.cos(face), sn = Math.sin(face); var dd = r[1] * r[1] + r[2] * r[2]; f.position.set(at.x + r[1] * c + r[2] * sn, at.y + sc * (1.0 - 0.14 * dd), at.z - r[1] * sn + r[2] * c); f.rotation.y = face; if (f.userData.mode === "walk") f.userData.mode = "idle"; }); }
+    return [
+      // sunset; the lighthouse beam swings round and points, very decisively
+      { env: E, dur: 8, cap: 0, start: function () { var Wd = S(); undo = tempLight(Wd, { top: "#2a3a8a", mid: "#ff9a7a", bot: "#ffd0a0", hemi: 0.6, sunI: 0.9, sunC: "#ffb080", sunSize: 1.8, sunDir: V(0.9, 0.12, -0.4), fog: "#e8a890" });
+          if (O("sea").lamp) O("sea").lamp(1); shore = findShore(); h.actors(Wd.scene, shore.x, shore.y, shore.z, Math.atan2(14 - shore.x, LZ() + 4 - shore.z), "idle", ["pikachu", "kuromi", "baku", "george", "seven"]); },
+        cam: function (k) { shoreCam(8 - k * 1.5, 2.4 * (1 - k), 4.4 + k * 1.4, 5 + k * 18); } },
+      // from beneath the waves: Lapras, and one long undulating note
+      { env: E, dur: 8.5, cap: 1, start: function () { var Wd = S(); lap = O("sea").lapras; lap.visible = true; lap.scale.setScalar(1.8); lap.position.set(14, -3, LZ() + 4); lap.rotation.y = Math.atan2(shore.x - 14, shore.z - LZ() - 4); },
+        update: function (k) { lap.position.y = C.lerp(-3, 0.2, C.easeOut(C.clamp(k * 1.6, 0, 1))); if (k > 0.35 && !this._s) { this._s = 1; AUDIO.sfx("splash"); AUDIO.sfx("hum"); AUDIO.sfx("bell"); C.burst(S().scene, V(14, 0.4, LZ() + 4), { color: "#bfe8ff", n: 120, speed: 6 }); mode("isla", "happy"); mode("pikachu", "cheer"); } },
+        cam: function (k) { shoreCam(4 - k, 2.6, 2.4, 3, 0.7 + k * 0.3); } },
+      // everyone aboard; porpoises race alongside; Pikachu, captain
+      { env: E, dur: 9.5, cap: 2, start: function () { var s = S().scene; GAME.placeTeam(s, V(0, -50, 0), 0, null, []); RIDERS.forEach(function (r) { if (r[0] !== "isla") h.put(r[0], s, 0, 0, 0, 0, "idle"); }); mode("pikachu", "cheer");
+          for (var i = 0; i < 4; i++) { var p = C.mesh(C.capsule ? C.capsule(0.28, 1.1, 10) : C.sphere(0.4), C.std("#6a7a9a", { r: 0.4 })); p.scale.set(1, 1, 1); s.add(p); pods.push(p); } },
+        update: function (k, dt, t) { var x = 14 + k * 26, z = LZ() + 4 - k * 14, face = Math.atan2(26, -14); ride(V(x, 0.2 + Math.sin(t * 2) * 0.12, z), face); TEAM.animate(lap, dt);
+          pods.forEach(function (p, i) { var ph = (t * 0.7 + i * 0.27) % 1, side = i % 2 ? 1 : -1, off = 2.6 + i * 0.5; p.position.set(x + side * off * Math.cos(face) + (ph - 0.5) * 3 * Math.sin(face), Math.sin(ph * Math.PI) * 1.4 - 0.3, z - side * off * Math.sin(face) + (ph - 0.5) * 3 * Math.cos(face)); p.rotation.set(Math.PI / 2 - (ph - 0.5) * 2.2, face, 0); }); },
+        cam: function (k) { var x = 14 + k * 26, z = LZ() + 4 - k * 14; C.camera.position.set(x - 7 + k * 2, 3.4, z + 6); C.camera.lookAt(x, 1.4, z); } },
+      // Kuromi, with great reluctance, admits something
+      { env: E, dur: 8.5, cap: 3, start: function () { mode("kuromi", "sulk"); },
+        update: function (k, dt, t) { var x = 40 + k * 4, z = LZ() - 10 - k * 2; ride(V(x, 0.2 + Math.sin(t * 2) * 0.12, z), Math.atan2(26, -14)); TEAM.animate(lap, dt); if (k > 0.6) { mode("kuromi", "happy"); mode("isla", "happy"); }
+          pods.forEach(function (p) { p.position.y = -5; }); },
+        end: function () { pods.forEach(function (p) { if (p.parent) p.parent.remove(p); }); pods = []; lap.visible = false; lap.scale.setScalar(1); lap.position.set(14, -4, LZ() + 4); lap.rotation.y = -1.2; if (undo) undo(); },
+        cam: function (k) { var x = 40 + k * 4, z = LZ() - 10 - k * 2, top = 0.2 + 1.8; C.camera.position.set(x + 1.6, top + 1.3, z + 2.8); C.camera.lookAt(x - 0.3, top + 0.7, z - 0.4); } },
+      // the shore of Mariland: a panoramic rainbow, and someone in a pink hood waving
+      { env: h.env("mariland"), dur: 9.5, cap: 4, music: "home", start: function () { var Wd = W("mariland"), s = Wd.scene; h.actors(s, 0, Wd.heightAt(0, 30), 30, Math.PI, "walk", ["kuromi", "baku", "pikachu", "george", "shoemi"]);
+          if (!mel) mel = CAST.buildMelody(); s.add(mel); mel.visible = true; mel.position.set(-1.2, Wd.heightAt(-1.2, 21), 21); mel.rotation.y = 0.1; mel.userData.mode = "cheer"; },
+        update: function (k, dt) { var Wd = W("mariland"), I = GAME.isla, z = 30 - k * 6; I.position.set(0, Wd.heightAt(0, z), z); I.userData.mode = k < 0.9 ? "walk" : "happy"; GAME.placeTeam(Wd.scene, I.position, Math.PI, Wd.heightAt); if (mel) { CAST.animate(mel, dt); mel.position.y = Wd.heightAt(-1.2, 21) + Math.abs(Math.sin(k * 18)) * 0.25; } if (k > 0.7 && !this._k) { this._k = 1; mode("kuromi", "cheer"); AUDIO.sfx("star"); } },
+        end: function () { if (mel && mel.parent) mel.parent.remove(mel); },
+        cam: h.cm([4, 3, 38], [2.6, 2.6, 31.5], [0, 1.6, 22], [-0.6, 1.4, 20]) },
+    ];
+  }, ["show", "woven", "show", "home", "home"]);
 })();
